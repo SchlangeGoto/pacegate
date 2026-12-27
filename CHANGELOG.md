@@ -16,6 +16,7 @@ All notable changes to this project are documented here. The project follows [Se
 - Claude Opus 5.6 and Sonnet 5.6 are priced at their list prices instead of as unknown models at the highest rate, so hard budgets no longer block early on them (#37).
 - A budget alert fires again when a budget change (such as a higher limit or warning percentage) took the developer back below that level; before, a raised budget could be used up with no alert (#38).
 - A hard budget blocks at its limit instead of when the percentage rounds up to 100 (for example at $999.50 of $1,000), and a warning starts exactly at its line. `pct` stays at 99.9 or less until the limit is reached (#39).
+- Texts (prompt warning, status line, alerts, `pacegate status`, dashboard meters) round the percentage down below the limit, so they say 99% at $999.99 of $1,000 instead of 100% (#40).
 
 ## 2.0.1 (2026-12-21)
 
