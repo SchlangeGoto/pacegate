@@ -34,7 +34,12 @@ export function readJsonFile(path) {
   if (!existsSync(path)) return null;
   const text = readFileSync(path, 'utf8');
   if (!text.trim()) return {};
-  try { return JSON.parse(text); } catch (e) { throw new Error(`${path} is not valid JSON (${e.message}). Fix it first; Pacegate will not overwrite it.`); }
+  let parsed;
+  try { parsed = JSON.parse(text); } catch (e) { throw new Error(`${path} is not valid JSON (${e.message}). Fix it first; Pacegate will not overwrite it.`); }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`${path} must contain a JSON object. Fix it first; Pacegate will not overwrite it.`);
+  }
+  return parsed;
 }
 
 export function writeJsonAtomic(path, obj, mode = 0o644) {
@@ -133,6 +138,7 @@ export async function runEnroll(argv, { log = console.log } = {}) {
   requireAdmin(L.base, !!opts.managedDir);
 
   const existing = readJsonFile(L.managedSettings);
+  const prevManifest = readJsonFile(L.manifest);
   const local = /^(localhost|127\.|\[::1\])/.test(new URL(serverUrl).host);
   if (serverUrl.startsWith('http:') && !local) log('WARNING: the server URL is plain http. Device tokens and usage metadata travel unencrypted. Use https in production.');
 
@@ -179,7 +185,6 @@ What this does:
   writeJsonAtomic(L.config, config, 0o644);
 
   // 2. backup (first install only)
-  const prevManifest = readJsonFile(L.manifest);
   if (existing && !prevManifest) {
     mkdirSync(L.backups, { recursive: true });
     writeJsonAtomic(join(L.backups, `managed-settings.${Date.now()}.json`), existing, 0o600);
